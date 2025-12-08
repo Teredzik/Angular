@@ -1,0 +1,19 @@
+<h2>Lista osób</h2>
+
+<button (click)="goToAdd()">Dodaj nową osobę</button>
+
+<ul>
+  @for (person of persons; track $index; let i = $index) {
+    <li>
+      <div>
+        <strong>{{ person.firstName }} {{ person.familyName }}</strong>
+      </div>
+      <div>Wiek: {{ person.age }}</div>
+      <div>Miasto: {{ person.address?.city }}</div>
+
+      <button (click)="delete(i)">Usuń</button>
+    </li>
+  } @empty {
+    <li>Brak zapisanych osób.</li>
+  }
+</ul>
