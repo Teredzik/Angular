@@ -1,17 +1,67 @@
-
 <h2>Szczegóły osoby</h2>
 
-@if (person) {
+@if (person$ | async; as person) {
   <p><strong>Imię:</strong> {{ person.firstName }}</p>
   <p><strong>Nazwisko:</strong> {{ person.familyName }}</p>
   <p><strong>Wiek:</strong> {{ person.age }}</p>
 
   <h3>Adres</h3>
-  <p><strong>Miasto:</strong> {{ person.address?.city }}</p>
-  <p><strong>Ulica:</strong> {{ person.address?.street }}</p>
-  <p><strong>Kod pocztowy:</strong> {{ person.address?.postCode }}</p>
+  <p><strong>Miasto:</strong> {{ person.address.city }}</p>
+  <p><strong>Ulica:</strong> {{ person.address.street }}</p>
+  <p><strong>Kod pocztowy:</strong> {{ person.address.postCode }}</p>
+
+  <hr />
+
+  <h3>Edycja</h3>
+
+  <form (ngSubmit)="save(person.id!)">
+    <div>
+      <label>Imię:
+        <input type="text" [(ngModel)]="editPerson.firstName" name="firstName" />
+      </label>
+    </div>
+
+    <div>
+      <label>Nazwisko:
+        <input type="text" [(ngModel)]="editPerson.familyName" name="familyName" />
+      </label>
+    </div>
+
+    <div>
+      <label>Wiek:
+        <input type="number" [(ngModel)]="editPerson.age" name="age" />
+      </label>
+    </div>
+
+    <div>
+      <label>Miasto:
+        <input type="text" [(ngModel)]="editPerson.address.city" name="city" />
+      </label>
+    </div>
+
+    <div>
+      <label>Ulica:
+        <input type="text" [(ngModel)]="editPerson.address.street" name="street" />
+      </label>
+    </div>
+
+    <div>
+      <label>Kod pocztowy:
+        <input type="text" [(ngModel)]="editPerson.address.postCode" name="postCode" />
+      </label>
+    </div>
+
+    <button type="submit" [disabled]="saving">
+      @if (saving) { Zapisywanie... } @else { Zapisz zmiany }
+    </button>
+
+    @if (savedMsg) {
+      <p>{{ savedMsg }}</p>
+    }
+  </form>
+
 } @else {
-  <p>Nie znaleziono osoby o podanym identyfikatorze.</p>
+  <p>Wczytywanie...</p>
 }
 
 <p>

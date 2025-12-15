@@ -1,38 +1,87 @@
-
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Observable, Subject } from 'rxjs';
+import { map, switchMap, tap, startWith } from 'rxjs/operators';
+
 import { PersonService } from '../person.service';
 import { Person } from '../person';
 
 @Component({
   selector: 'app-details',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AsyncPipe, FormsModule],
   templateUrl: './details.html',
   styleUrl: './details.css',
 })
-export class Details implements OnInit {
-  personId: number | null = null;
-  person: Person | undefined;
+export class Details {
+  private refresh$ = new Subject<void>();
+
+  id$!: Observable<number>;
+  person$!: Observable<Person>;
+
+  editPerson: Person = { address: {} };
+
+  saving = false;
+  savedMsg = '';
 
   constructor(
     private route: ActivatedRoute,
     private personService: PersonService
-  ) {}
+  ) {
+    this.id$ = this.route.paramMap.pipe(
+      map((params) => Number(params.get('id')))
+    );
 
-  ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const idParam = params.get('id'); // "id" z /details/:id
+    this.person$ = this.id$.pipe(
+      switchMap((id) =>
+        this.refresh$.pipe(
+          startWith(undefined),
+          switchMap(() => this.personService.getPersonById(id))
+        )
+      ),
+      map((p: any) => ({
+        id: p.id,
+        firstName: p.firstName,
+        familyName: p.familyName,
+        age: p.age,
+        address: {
+          city: p.city,
+          street: p.street,
+          postCode: p.postCode,
+        },
+      })),
+      tap((person) => {
+        this.editPerson = {
+          id: person.id,
+          firstName: person.firstName,
+          familyName: person.familyName,
+          age: person.age,
+          address: {
+            city: person.address.city,
+            street: person.address.street,
+            postCode: person.address.postCode,
+          },
+        };
+      })
+    );
+  }
 
-      if (idParam !== null) {
-        const index = Number(idParam);
+  save(id: number): void {
+    this.saving = true;
+    this.savedMsg = '';
 
-        if (!Number.isNaN(index)) {
-          this.personId = index;
-          this.person = this.personService.getPersonByIndex(index);
-          console.log('Załadowano osobę o indeksie', index, this.person);
-        }
-      }
+    this.personService.updatePerson(id, this.editPerson).subscribe({
+      next: () => {
+        this.saving = false;
+        this.savedMsg = 'Zapisano ✅';
+        this.refresh$.next();
+      },
+      error: () => {
+        this.saving = false;
+        this.savedMsg = 'Błąd zapisu ❌';
+      },
     });
   }
 }

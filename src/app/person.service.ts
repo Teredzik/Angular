@@ -1,71 +1,57 @@
-
-
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Person } from './person';
-
-const STORAGE_KEY = 'persons';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PersonService {
-  constructor() {}
+  private readonly apiUrl = 'http://localhost:53746/api/persons';
 
-  private loadAllInternal(): Person[] {
-    const json = localStorage.getItem(STORAGE_KEY);
+  constructor(private http: HttpClient) {}
 
-    if (!json) {
-      return [];
-    }
-
-    try {
-      const data = JSON.parse(json);
-
-      if (Array.isArray(data)) {
-        return data as Person[];
-      }
-
-      return [];
-    } catch (e) {
-      console.error('Błąd podczas parsowania JSON z localStorage', e);
-      return [];
-    }
+  // GET: wszystkie osoby
+  getAllPersons(): Observable<Person[]> {
+    return this.http.get<Person[]>(this.apiUrl);
   }
 
-  private saveAllInternal(persons: Person[]): void {
-    const json = JSON.stringify(persons);
-    localStorage.setItem(STORAGE_KEY, json);
+  // GET: jedna osoba po id
+  getPersonById(id: number): Observable<Person> {
+    return this.http.get<Person>(`${this.apiUrl}/${id}`);
   }
 
-  getAllPersons(): Person[] {
-    return this.loadAllInternal();
+  // POST: dodanie osoby
+  addPerson(person: Person): Observable<Person> {
+    // mapujemy address z Angulara na płaską strukturę z backendu
+    const body = {
+      id: person.id,
+      firstName: person.firstName,
+      familyName: person.familyName,
+      age: person.age,
+      city: person.address?.city,
+      street: person.address?.street,
+      postCode: person.address?.postCode,
+    };
+    return this.http.post<Person>(this.apiUrl, body);
   }
 
-  getPersonByIndex(index: number): Person | undefined {
-    const persons = this.loadAllInternal();
+  // DELETE: usunięcie po id
+  deletePerson(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+  updatePerson(id: number, person: Person) {
+    const body = {
+      firstName: person.firstName,
+      familyName: person.familyName,
+      age: person.age,
+      city: person.address?.city,
+      street: person.address?.street,
+      postCode: person.address?.postCode,
+    };
 
-    if (index < 0 || index >= persons.length) {
-      return undefined;
-    }
-
-    return persons[index];
+    return this.http.put<Person>(`${this.apiUrl}/${id}`, body);
   }
 
-  addPerson(person: Person): void {
-    const persons = this.loadAllInternal();
-    persons.push(person);
-    this.saveAllInternal(persons);
-  }
 
-  removePersonByIndex(index: number): void {
-    const persons = this.loadAllInternal();
-
-    if (index < 0 || index >= persons.length) {
-
-      return;
-    }
-
-    persons.splice(index, 1);
-    this.saveAllInternal(persons);
-  }
 }

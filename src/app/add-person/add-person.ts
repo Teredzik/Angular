@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -17,15 +16,24 @@ export class AddPerson {
     address: {},
   };
 
+  saving = false;
+
   constructor(
     private personService: PersonService,
     private router: Router
   ) {}
 
   save(): void {
-    this.personService.addPerson(this.person);
-
-
-    this.router.navigate(['/']);
+    this.saving = true;
+    this.personService.addPerson(this.person).subscribe({
+      next: () => {
+        this.saving = false;
+        this.router.navigate(['/']);
+      },
+      error: (err) => {
+        console.error('Błąd przy zapisywaniu osoby', err);
+        this.saving = false;
+      },
+    });
   }
 }

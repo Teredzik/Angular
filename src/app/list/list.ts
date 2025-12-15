@@ -1,34 +1,54 @@
+import { Component } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { PersonService } from '../person.service';
 import { Person } from '../person';
 
 @Component({
   selector: 'app-list',
   standalone: true,
+  imports: [RouterLink, AsyncPipe],
   templateUrl: './list.html',
   styleUrl: './list.css',
 })
-export class List implements OnInit {
-  persons: Person[] = [];
+export class List {
+  private refresh$ = new BehaviorSubject<void>(undefined);
+
+  persons$: Observable<Person[]> = this.refresh$.pipe(
+    switchMap(() => this.personService.getAllPersons()),
+    map((data: any[]) =>
+      data.map((p) => ({
+        id: p.id,
+        firstName: p.firstName,
+        familyName: p.familyName,
+        age: p.age,
+        address: {
+          city: p.city,
+          street: p.street,
+          postCode: p.postCode,
+        },
+      }))
+    )
+  );
 
   constructor(
     private router: Router,
     private personService: PersonService
   ) {}
 
-  ngOnInit(): void {
-    this.persons = this.personService.getAllPersons();
-  }
-
   goToAdd(): void {
     this.router.navigate(['/add']);
   }
 
-  delete(index: number): void {
-    this.personService.removePersonByIndex(index);
+  delete(id?: number): void {
+    if (!id) return;
 
-    this.persons = this.personService.getAllPersons();
+    this.personService.deletePerson(id).subscribe({
+      next: () => this.refresh$.next(), // po usunięciu przeładuj listę
+      error: (err) => console.error('Błąd przy usuwaniu osoby', err),
+    });
   }
 }
