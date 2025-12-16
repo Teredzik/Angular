@@ -6,13 +6,20 @@ import { map, switchMap } from 'rxjs/operators';
 
 import { PersonService } from '../person.service';
 import { Person } from '../person';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { FormsModule } from '@angular/forms'; //
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
 
 @Component({
   selector: 'app-list',
   standalone: true,
-  imports: [RouterLink, AsyncPipe],
+  imports: [MatListModule,MatButtonModule, MatCardModule, MatIconModule,AsyncPipe,RouterLink,FormsModule,MatFormFieldModule,MatInputModule],
   templateUrl: './list.html',
-  styleUrl: './list.css',
+  styleUrls: ['./list.css'],
 })
 export class List {
   private refresh$ = new BehaviorSubject<void>(undefined);

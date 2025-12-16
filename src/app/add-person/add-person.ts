@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PersonService } from '../person.service';
 import { Person } from '../person';
+import {MatFormField, MatLabel} from '@angular/material/input';
 
 @Component({
   selector: 'app-add-person',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MatFormField, MatLabel],
   templateUrl: './add-person.html',
   styleUrl: './add-person.css',
 })

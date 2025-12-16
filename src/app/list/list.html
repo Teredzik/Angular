@@ -1,17 +1,28 @@
 <h2>Lista osób</h2>
 
-<button (click)="goToAdd()">Dodaj nową osobę</button>
+<!-- Przycisk do dodania osoby -->
+<button mat-raised-button color="primary" (click)="goToAdd()">Dodaj osobę</button>
 
 @if (persons$ | async; as persons) {
   <ul>
     @for (person of persons; track person.id) {
       <li>
-        <div><strong>{{ person.firstName }} {{ person.familyName }}</strong></div>
-        <div>Wiek: {{ person.age }}</div>
-        <div>Miasto: {{ person.address.city }}</div>
-
-        <a [routerLink]="['/details', person.id]">Szczegóły</a>
-        <button (click)="delete(person.id)">Usuń</button>
+        <!-- Zastosowanie mat-card do wizualnego wyświetlenia każdego elementu -->
+        <mat-card class="person-card">
+          <mat-card-header>
+            <mat-card-title>{{ person.firstName }} {{ person.familyName }}</mat-card-title>
+            <mat-card-subtitle>Wiek: {{ person.age }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p><strong>Miasto:</strong> {{ person.address.city }}</p>
+            <p><strong>Ulica:</strong> {{ person.address.street }}</p>
+            <p><strong>Kod pocztowy:</strong> {{ person.address.postCode }}</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button [routerLink]="['/details', person.id]">Szczegóły</button>
+            <button mat-button color="warn" (click)="delete(person.id)">Usuń</button>
+          </mat-card-actions>
+        </mat-card>
       </li>
     } @empty {
       <li>Brak zapisanych osób.</li>

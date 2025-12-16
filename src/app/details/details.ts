@@ -8,12 +8,17 @@ import { map, switchMap, tap, startWith } from 'rxjs/operators';
 import { PersonService } from '../person.service';
 import { Person } from '../person';
 
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import {MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle} from '@angular/material/card';
+
 @Component({
   selector: 'app-details',
   standalone: true,
-  imports: [RouterLink, AsyncPipe, FormsModule],
+  imports: [RouterLink, MatInputModule, MatButtonModule, MatFormFieldModule, FormsModule, AsyncPipe, MatCardContent, MatCardSubtitle, MatCardTitle, MatCardHeader, MatCard],
   templateUrl: './details.html',
-  styleUrl: './details.css',
+  styleUrls: ['./details.css'],
 })
 export class Details {
   private refresh$ = new Subject<void>();

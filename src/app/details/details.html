@@ -1,63 +1,60 @@
 <h2>Szczegóły osoby</h2>
 
 @if (person$ | async; as person) {
-  <p><strong>Imię:</strong> {{ person.firstName }}</p>
-  <p><strong>Nazwisko:</strong> {{ person.familyName }}</p>
-  <p><strong>Wiek:</strong> {{ person.age }}</p>
-
-  <h3>Adres</h3>
-  <p><strong>Miasto:</strong> {{ person.address.city }}</p>
-  <p><strong>Ulica:</strong> {{ person.address.street }}</p>
-  <p><strong>Kod pocztowy:</strong> {{ person.address.postCode }}</p>
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ person.firstName }} {{ person.familyName }}</mat-card-title>
+      <mat-card-subtitle>Wiek: {{ person.age }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p><strong>Miasto:</strong> {{ person.address.city }}</p>
+      <p><strong>Ulica:</strong> {{ person.address.street }}</p>
+      <p><strong>Kod pocztowy:</strong> {{ person.address.postCode }}</p>
+    </mat-card-content>
+  </mat-card>
 
   <hr />
 
   <h3>Edycja</h3>
 
   <form (ngSubmit)="save(person.id!)">
-    <div>
-      <label>Imię:
-        <input type="text" [(ngModel)]="editPerson.firstName" name="firstName" />
-      </label>
-    </div>
+    <mat-form-field appearance="fill">
+      <mat-label>Imię</mat-label>
+      <input matInput [(ngModel)]="editPerson.firstName" name="firstName">
+    </mat-form-field>
 
-    <div>
-      <label>Nazwisko:
-        <input type="text" [(ngModel)]="editPerson.familyName" name="familyName" />
-      </label>
-    </div>
+    <mat-form-field appearance="fill">
+      <mat-label>Nazwisko</mat-label>
+      <input matInput [(ngModel)]="editPerson.familyName" name="familyName">
+    </mat-form-field>
 
-    <div>
-      <label>Wiek:
-        <input type="number" [(ngModel)]="editPerson.age" name="age" />
-      </label>
-    </div>
+    <mat-form-field appearance="fill">
+      <mat-label>Wiek</mat-label>
+      <input matInput type="number" [(ngModel)]="editPerson.age" name="age">
+    </mat-form-field>
 
-    <div>
-      <label>Miasto:
-        <input type="text" [(ngModel)]="editPerson.address.city" name="city" />
-      </label>
-    </div>
+    <h3>Adres</h3>
 
-    <div>
-      <label>Ulica:
-        <input type="text" [(ngModel)]="editPerson.address.street" name="street" />
-      </label>
-    </div>
+    <mat-form-field appearance="fill">
+      <mat-label>Miasto</mat-label>
+      <input matInput [(ngModel)]="editPerson.address.city" name="city">
+    </mat-form-field>
 
-    <div>
-      <label>Kod pocztowy:
-        <input type="text" [(ngModel)]="editPerson.address.postCode" name="postCode" />
-      </label>
-    </div>
+    <mat-form-field appearance="fill">
+      <mat-label>Ulica</mat-label>
+      <input matInput [(ngModel)]="editPerson.address.street" name="street">
+    </mat-form-field>
 
-    <button type="submit" [disabled]="saving">
+    <mat-form-field appearance="fill">
+      <mat-label>Kod pocztowy</mat-label>
+      <input matInput [(ngModel)]="editPerson.address.postCode" name="postCode">
+    </mat-form-field>
+
+    <button mat-raised-button color="primary" type="submit" [disabled]="saving">
       @if (saving) { Zapisywanie... } @else { Zapisz zmiany }
     </button>
 
-    @if (savedMsg) {
-      <p>{{ savedMsg }}</p>
-    }
+    <p *ngIf="savedMsg">{{ savedMsg }}</p>
   </form>
 
 } @else {

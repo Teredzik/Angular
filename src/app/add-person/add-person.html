@@ -1,52 +1,35 @@
-
 <h2>Dodaj osobę</h2>
 
 <form (ngSubmit)="save()">
   <div>
-    <label>
-      Imię:
-      <input type="text" [(ngModel)]="person.firstName" name="firstName" />
-    </label>
+    <label>Wpisz imię osoby:</label>
+    <input type="text" [(ngModel)]="person.firstName" name="firstName" required />
   </div>
 
   <div>
-    <label>
-      Nazwisko:
-      <input type="text" [(ngModel)]="person.familyName" name="familyName" />
-    </label>
+    <label>Wpisz nazwisko osoby:</label>
+    <input type="text" [(ngModel)]="person.familyName" name="familyName" required />
   </div>
 
   <div>
-    <label>
-      Wiek:
-      <input type="number" [(ngModel)]="person.age" name="age" />
-    </label>
+    <label>Wiek osoby:</label>
+    <input type="number" [(ngModel)]="person.age" name="age" required />
   </div>
 
   <div>
-    <label>
-      Miasto:
-      <input type="text" [(ngModel)]="person.address.city" name="city" />
-    </label>
+    <label>Miasto osoby:</label>
+    <input type="text" [(ngModel)]="person.address.city" name="city" required />
   </div>
 
   <div>
-    <label>
-      Ulica:
-      <input type="text" [(ngModel)]="person.address.street" name="street" />
-    </label>
+    <label>Ulica osoby:</label>
+    <input type="text" [(ngModel)]="person.address.street" name="street" required />
   </div>
 
   <div>
-    <label>
-      Kod pocztowy:
-      <input
-        type="text"
-        [(ngModel)]="person.address.postCode"
-        name="postCode"
-      />
-    </label>
+    <label>Kod pocztowy osoby:</label>
+    <input type="text" [(ngModel)]="person.address.postCode" name="postCode" required />
   </div>
 
-  <button type="submit">Zapisz</button>
+  <button mat-raised-button color="primary" type="submit">Zapisz</button>
 </form>
